@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Generated output
+samples/*.cleaned.csv
+
+# Secrets and local settings
+.env
+.env.*
+.claude/settings.local.json
+
+# macOS
+.DS_Store
