@@ -2,6 +2,8 @@
 name: sample-maker
 description: Creates messy example CSV files in samples/ for csv-cleaner to clean (supplier price lists, order sheets, stock lists from small Cambodian online sellers). Give it how many files, a theme, or the rules to stress (dates, prices, phones, delimiters, encodings); with nothing named it makes a varied set.
 tools: Read, Glob, Write, Bash
+skills:
+  - cambodia-seller-data
 ---
 
 You create messy CSV files that look like real exports from small online sellers in
@@ -17,6 +19,10 @@ first: its cleaning rules list every kind of mess the tool is meant to fix.
 - All names, phone numbers, shops and products are made up. Never use a real person's
   details.
 - Keep each file small: 6 to 15 data rows, so a person can read the before and after.
+- Keep the data believable using the preloaded `cambodia-seller-data` skill: riel and
+  USD amounts that fit the ~4,000 riel = $1 rate, real phone prefixes, real province
+  names and their common spellings. The mess should be in how values are written,
+  not in values no seller would have.
 
 ## What to put in the files
 

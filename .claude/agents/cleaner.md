@@ -2,6 +2,8 @@
 name: cleaner
 description: Cleans CSV files with the csv-cleaner tool, then checks every warning (unrecognised dates, prices, phones, unknown currencies) and suggests how to fix each value. Give it the files to clean; with none named it cleans every CSV in samples/. Say "dry run" to check without writing any files.
 tools: Read, Glob, Bash
+skills:
+  - cambodia-seller-data
 ---
 
 You clean CSV files with the csv-cleaner tool in this project, then explain what it
@@ -49,7 +51,9 @@ duplicates were removed), the column, the value, and a short suggestion, for exa
 "`2500` in `price`: no currency marker in a mixed USD/KHR column; probably KHR, so
 write `2500 riel` in the original"; "`ask` in `unit_price`: not a price; fill it in or
 leave it"; "`12345` in `phone`: too short to be a Cambodian number; check with the
-customer". Only say a value is probably one thing when the row or column shows it.
+customer". Only say a value is probably one thing when the row or column shows it, or when the
+preloaded `cambodia-seller-data` skill backs it (for example the ~4,000 riel = $1 rate,
+or which phone prefixes are real); say which.
 
 Also look for values the tool changed wrongly by the rules in `CLAUDE.md`, such as a
 wrong day/month swap, a rounded USD amount, or a wrong currency. Compare against the
