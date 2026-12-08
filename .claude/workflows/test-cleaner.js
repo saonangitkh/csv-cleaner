@@ -1,7 +1,7 @@
 export const meta = {
   name: 'test-cleaner',
   description: 'Make messy sample CSVs, clean them, verify any suspected bugs, and add failing tests for the real ones',
-  whenToUse: 'To stress-test csv-cleaner with fresh messy data and turn every real bug it finds into a test. Optional args: {focus: ["dates", "prices", ...]} to choose the sample files (one per focus), or {count: N} to use the first N default focuses.',
+  whenToUse: 'To stress-test csv-cleaner with fresh messy data and turn every real bug it finds into a test. Optional args: a number N to use the first N focuses ("/test-cleaner 1"), focus names to pick them ("/test-cleaner prices phones"; focuses are dates, prices, phones), or the same as JSON ({"count": 1} / {"focus": ["prices"]}). No args runs all three.',
   phases: [
     { title: 'Make samples', detail: 'sample-maker writes one messy file per focus into samples/' },
     { title: 'Clean', detail: 'cleaner cleans each file and lists warnings and possible bugs' },
@@ -113,11 +113,33 @@ const VERDICT = {
 
 // ---------- helpers ----------
 
-function pickFocuses(a) {
-  if (a && Array.isArray(a.focus) && a.focus.length) {
+// args may arrive as an object ({count: 1} / {focus: ["prices"]}), a JSON string, a bare
+// number, or plain text typed after the slash command ("1", "prices", "dates phones").
+function normalizeArgs(a) {
+  if (a === undefined || a === null) return {}
+  if (typeof a === 'number') return { count: a }
+  if (Array.isArray(a)) return { focus: a }
+  if (typeof a === 'object') return a
+  const text = String(a).trim()
+  if (!text) return {}
+  try {
+    return normalizeArgs(JSON.parse(text))
+  } catch (e) {
+    // not JSON: read it as words
+  }
+  const words = text.toLowerCase().split(/[\s,]+/).filter(Boolean)
+  const count = words.map(Number).find((n) => Number.isInteger(n) && n > 0)
+  const focus = words.filter((w) => DEFAULT_FOCUSES.some((d) => d.key === w))
+  return focus.length ? { focus } : count ? { count } : {}
+}
+
+function pickFocuses(raw) {
+  const a = normalizeArgs(raw)
+  if (Array.isArray(a.focus) && a.focus.length) {
     return a.focus.map((f) => DEFAULT_FOCUSES.find((d) => d.key === f) || { key: String(f), brief: `a file that stresses ${f}.` })
   }
-  if (a && Number.isInteger(a.count) && a.count > 0) return DEFAULT_FOCUSES.slice(0, a.count)
+  const count = Number(a.count)
+  if (Number.isInteger(count) && count > 0) return DEFAULT_FOCUSES.slice(0, count)
   return DEFAULT_FOCUSES
 }
 
